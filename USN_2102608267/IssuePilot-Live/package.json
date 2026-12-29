@@ -1,0 +1,8 @@
+{
+  "name": "issuepilot-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x || 24.x" },
+  "scripts": { "start": "node server/index.js" }
+}
