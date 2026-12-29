@@ -6,17 +6,26 @@ The Node server serves the bundled frontend and the GitHub and Gemini API routes
 
 IssuePilot uses Generative AI to triage GitHub issues. Open an issue URL, analyze the open issues in a public repository, or paste a manual report. Each analysis assigns a category and priority, summarizes the problem, and surfaces **Missing information** and **Clarification questions** when the report needs more context. Common gaps include reproduction steps, runtime and browser versions, and exact error messages or logs.
 
-Use **AI Copilot** to ask follow-up questions about a selected issue. The **Dashboard** shows issue counts and trends, and **Classification History** keeps prior analyses in this browser. Clarification questions are available in IssuePilot for review and sharing.
+Use **AI Copilot** to ask follow-up questions about a selected issue. The **Dashboard** shows issue counts and trends, and **Classification History** keeps prior analyses in this browser. When you sign in to Supabase, that history also syncs to your account. Clarification questions are available in IssuePilot for review and sharing.
 
 ## Run locally
 
 1. Extract the ZIP and open the `IssuePilot-Live` folder in VS Code. Use Node.js 22 or 24.
-2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` in that file. The key is used by the server. For public GitHub issues, leave `GITHUB_TOKEN` blank.
+2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` in that file. The key is used by the server. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to enable account-based history sync. The publishable key is public client configuration; never put a Supabase secret/service-role key in this file or frontend build variables. For public GitHub issues, leave `GITHUB_TOKEN` blank.
 3. In the project folder, run `npm.cmd start` on Windows or `npm start` on macOS or Linux.
 4. Visit http://localhost:8787/. Paste an issue URL and click **Analyze issue**, or paste a repository URL and click **Analyze repository**.
 5. Review a proposed fix, verification steps, and any clarification questions in the analysis. The assistant can also answer follow-up questions.
 
-The repository analysis scans each page of open issues and filters out pull requests. Analysis history is stored in your browser. Fixes are proposals for review.
+The repository analysis scans each page of open issues and filters out pull requests. Analysis history stays available in your browser and syncs to Supabase after sign-in when the migration is applied. Fixes are proposals for review.
+
+## Supabase history sync
+
+1. In the Supabase SQL Editor for your existing project, run `supabase/migrations/20261229000000_issue_analyses.sql` once. It creates the analysis table, index, grants, and owner-scoped RLS policies. It does not create Auth users or Storage buckets.
+2. Enable Email in Supabase Authentication providers. Add the app’s local URL and deployed frontend URL to Authentication URL Configuration’s redirect allow list. Magic links return to the current IssuePilot page.
+3. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` on the Node API service (Render for the documented deployment). `/api/supabase-config` returns only these public client settings to the browser. Never set a Supabase secret/service-role key for this integration.
+4. Run `npm install` and `npm start`. Use the **Sync history** control at the bottom-right of the app, enter an email, and follow the emailed sign-in link. Existing non-demo analysis history is merged with the account history and then synchronized. Signing out leaves browser-local history available.
+
+If the migration is not applied or Supabase is unavailable, IssuePilot continues using its existing browser-local history and displays a sync status message.
 
 If the site asks you to set up Gemini, check `.env` and restart the server. A configured badge confirms that the server found a key. A successful analysis confirms Gemini accepted the key and model. If the model is unavailable to your account, set `GEMINI_MODEL` to an available model that supports structured output.
 

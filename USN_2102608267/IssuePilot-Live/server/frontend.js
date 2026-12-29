@@ -22,7 +22,9 @@ export async function serveFrontend(req, res, pathname) {
   res.writeHead(200, {
     'content-type': contentTypes[file.split('.').pop()],
     'content-length': body.length,
-    'cache-control': file === 'index.html' ? 'no-cache' : 'public, max-age=31536000, immutable',
+    'cache-control': file === 'index.html' || file === 'assets/issuepilot-supabase.js'
+      ? 'no-cache'
+      : 'public, max-age=31536000, immutable',
     'x-content-type-options': 'nosniff',
   });
   res.end(req.method === 'HEAD' ? undefined : body);

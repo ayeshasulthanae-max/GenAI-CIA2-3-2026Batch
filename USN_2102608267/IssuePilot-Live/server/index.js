@@ -199,6 +199,13 @@ async function readJson(req) {
 
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url||'/', 'http://localhost:' + port);
+  if(url.pathname==='/api/supabase-config'&&req.method==='GET'){
+    const supabaseUrl=process.env.SUPABASE_URL||'';
+    const publishableKey=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'';
+    if(!supabaseUrl||!publishableKey)return json(res,503,{configured:false,error:'Supabase is not configured on this server.'});
+    res.writeHead(200,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});
+    return res.end(JSON.stringify({configured:true,url:supabaseUrl,publishableKey}));
+  }
   if(url.pathname==='/api/health') return json(res,200,{ok:true,provider:process.env.GEMINI_API_KEY?'gemini':'unconfigured',model:process.env.GEMINI_API_KEY?activeModel:null});
   if (url.pathname === '/api/github-repo-archive' && req.method === 'GET') {
     const repo = parseRepositoryUrl(url.searchParams.get('url') || '');
